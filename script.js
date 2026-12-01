@@ -1,29 +1,19 @@
 const WA_NUMBER='919179679502';
 const waLink=m=>`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(m)}`;
-const burger=document.querySelector('.burger'),menu=document.querySelector('.nav ul');
-burger.onclick=()=>{const o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',o)};
+document.querySelector('.burger').onclick=()=>document.querySelector('.nav ul').classList.toggle('open');
+// Any <a data-wa="message"> becomes a prefilled WhatsApp link
 document.querySelectorAll('[data-wa]').forEach(a=>{
-  const m=a.dataset.wa||`Hi Glowcraft Studio, I'm on your "${document.title.split('|')[0].trim()}" page and would like more information.`;
+  const m=a.dataset.wa||`Hi Glowcraft Studio, I'm browsing your "${document.title.split('|')[0].trim()}" page and would like more information.`;
   a.href=waLink(m);a.target='_blank';a.rel='noopener';
 });
+// Any <form data-wa-form> sends its fields to WhatsApp
 document.querySelectorAll('form[data-wa-form]').forEach(f=>f.addEventListener('submit',e=>{
   e.preventDefault();
-  let t=f.dataset.waForm+'\n';
-  new FormData(f).forEach((v,k)=>{if(v)t+=`${k}: ${v}\n`});
-  window.open(waLink(t.trim()),'_blank');
+  const d=new FormData(f);let t=f.dataset.waForm+'\n';
+  d.forEach((v,k)=>{if(v)t+=`${f.querySelector(`[name="${k}"]`).dataset.label||k}: ${v}\n`});
+  window.open(f.dataset.waNumber?`https://wa.me/${f.dataset.waNumber}?text=${encodeURIComponent(t.trim())}`:waLink(t.trim()),'_blank');
 }));
-// Gallery: filters + lightbox
-(()=>{
-  const figs=[...document.querySelectorAll('.gal figure')];if(!figs.length)return;
-  document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{
-    document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-    figs.forEach(f=>f.hidden=!(b.dataset.f==='all'||f.dataset.c===b.dataset.f));
-  });
-  const lb=document.createElement('div');lb.className='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-label','Image viewer');
-  lb.innerHTML='<button type="button">Close</button><img alt=""><p></p>';document.body.appendChild(lb);
-  const img=lb.querySelector('img'),cap=lb.querySelector('p');
-  const open=f=>{const i=f.querySelector('img');img.src=i.src;img.alt=i.alt;cap.textContent=i.alt;lb.classList.add('on');lb.querySelector('button').focus()};
-  const close=()=>lb.classList.remove('on');
-  figs.forEach(f=>{f.tabIndex=0;f.onclick=()=>open(f);f.onkeydown=e=>{if(e.key==='Enter')open(f)}});
-  lb.onclick=close;document.addEventListener('keydown',e=>e.key==='Escape'&&close());
-})();
+
+// Lightbox for gallery images
+(()=>{const g=document.querySelectorAll('.gal img');if(!g.length)return;const l=document.createElement('div');l.className='lb';l.innerHTML='<img alt="">';document.body.appendChild(l);
+g.forEach(i=>i.onclick=()=>{l.querySelector('img').src=i.src;l.querySelector('img').alt=i.alt;l.classList.add('on')});l.onclick=()=>l.classList.remove('on');document.addEventListener('keydown',e=>e.key==='Escape'&&l.classList.remove('on'))})();

@@ -1,5 +1,7 @@
 # Glowcraft Studio website
 
-Static site for Glowcraft Studio (epoxy flooring, resin art, epoxy materials). Pages: Home, Flooring, Materials, Resin art, Gallery, Contact.
+Static site (same structure as Taj Epoxy): Home, Services, Calculator, Gallery, Workshop, Lead Network, Contact, plus category pages and an admin page for workshops.
 
-Edit `build.py` and run `python3 build.py` to regenerate the HTML (needs Pillow), or edit the HTML/CSS directly. WhatsApp number is set in `script.js` and `build.py`.
+- Calculator pricing: edit the `PRICE`, `PER` and `SYSTEMS` values at the top of `calc.js`.
+- WhatsApp number: `WA_NUMBER` in `script.js`.
+- Workshops: add them from `admin.html` (needs a GitHub token for this repo) or edit `data/workshops.json`.
